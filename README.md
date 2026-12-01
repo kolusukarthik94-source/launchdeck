@@ -1,6 +1,6 @@
-# opencode-project-publisher
+# launchdeck
 
-One opencode command that publishes a project to GitHub and announces it on LinkedIn, one phase at a time (never both at once).
+Ship a project to GitHub, then announce it on LinkedIn. One command, two phases, run one at a time (never both at once).
 
 ## What it does
 
