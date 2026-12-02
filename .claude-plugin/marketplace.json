@@ -1,0 +1,33 @@
+{
+  "name": "launchdeck",
+  "owner": {
+    "name": "kolusukarthik94-source",
+    "url": "https://github.com/kolusukarthik94-source"
+  },
+  "metadata": {
+    "description": "Ship a project to GitHub, then announce it on LinkedIn in one sequential, approval-gated workflow."
+  },
+  "plugins": [
+    {
+      "name": "launchdeck",
+      "source": "./",
+      "description": "Ship a project to GitHub, then announce it on LinkedIn in one sequential, approval-gated workflow.",
+      "version": "1.1.0",
+      "author": {
+        "name": "kolusukarthik94-source",
+        "url": "https://github.com/kolusukarthik94-source"
+      },
+      "homepage": "https://github.com/kolusukarthik94-source/launchdeck",
+      "license": "MIT",
+      "keywords": [
+        "agent-skills",
+        "github",
+        "linkedin",
+        "publishing",
+        "release",
+        "automation"
+      ],
+      "category": "productivity"
+    }
+  ]
+}

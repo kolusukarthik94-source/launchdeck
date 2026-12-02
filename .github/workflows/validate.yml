@@ -1,0 +1,36 @@
+name: validate
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check mirrors and manifests
+        run: |
+          python scripts/sync.py --check
+          python scripts/validate.py
+
+      - name: Smoke-test the installer
+        run: |
+          mkdir -p "$RUNNER_TEMP/project"
+          bash scripts/install.sh --scope project --target "$RUNNER_TEMP/project"
+          test -f "$RUNNER_TEMP/project/.agents/skills/launchdeck/SKILL.md"
+          test -f "$RUNNER_TEMP/project/.claude/skills/launchdeck/SKILL.md"
+          test -f "$RUNNER_TEMP/project/.opencode/skills/launchdeck/SKILL.md"
+          test -f "$RUNNER_TEMP/project/.claude/commands/publish.md"
+          test -f "$RUNNER_TEMP/project/.opencode/command/publish.md"

@@ -1,0 +1,38 @@
+{
+  "name": "launchdeck",
+  "description": "Ship a project to GitHub, then announce it on LinkedIn in one sequential, approval-gated workflow.",
+  "version": "1.1.0",
+  "author": {
+    "name": "kolusukarthik94-source",
+    "url": "https://github.com/kolusukarthik94-source"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/kolusukarthik94-source/launchdeck",
+  "repository": "https://github.com/kolusukarthik94-source/launchdeck",
+  "keywords": [
+    "agent-skills",
+    "github",
+    "linkedin",
+    "publishing",
+    "release",
+    "automation"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "LaunchDeck",
+    "shortDescription": "Ship a project to GitHub, then announce it on LinkedIn.",
+    "longDescription": "A portable agent skill that publishes the project in your current repository to GitHub, then drafts and publishes a LinkedIn launch announcement, with an approval gate before each phase.",
+    "developerName": "kolusukarthik94-source",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/kolusukarthik94-source/launchdeck",
+    "defaultPrompt": [
+      "Publish this project to GitHub and announce it on LinkedIn."
+    ],
+    "brandColor": "#0A66C2"
+  }
+}
