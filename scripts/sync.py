@@ -27,10 +27,11 @@ PAIRS = [
 def main() -> int:
     check_only = "--check" in sys.argv[1:]
     drifted = False
+    errors = False
     for source, mirror in PAIRS:
         if not source.is_file():
             print(f"missing source: {source.relative_to(ROOT)}")
-            drifted = True
+            errors = True
             continue
         if mirror.is_file() and mirror.read_bytes() == source.read_bytes():
             continue
@@ -41,7 +42,7 @@ def main() -> int:
             mirror.parent.mkdir(parents=True, exist_ok=True)
             mirror.write_bytes(source.read_bytes())
             print(f"synced: {mirror.relative_to(ROOT)}")
-    if check_only and drifted:
+    if errors or (check_only and drifted):
         return 1
     if not drifted:
         print("OK: mirrors match the canonical files")
