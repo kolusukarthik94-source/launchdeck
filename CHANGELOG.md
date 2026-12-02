@@ -2,6 +2,18 @@
 
 All notable changes to LaunchDeck are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.1.1] - 2026-12-03
+
+### Fixed
+
+- Secret handling now checks tracked files and the commits that would be pushed, not only the staged diff. A tracked or previously committed secret blocks publishing until it is rotated and removed from history; `.gitignore` is documented as insufficient cleanup.
+- An unborn branch after a fresh `git init` is detected with `git symbolic-ref` plus a first-commit check, so LaunchDeck no longer mistakes it for detached HEAD or stops before the first commit.
+- Preflight now verifies that `linkedin-post-writer` and its referenced resources are installed before Phase 1, and offers either dependency setup or an explicitly approved draft-only fallback.
+- Both installers skip copies when the source and destination resolve to the same file, so running a project install inside the LaunchDeck clone no longer fails after partial writes.
+- Both installers refuse to overwrite a different existing `/publish` command unless `--force` or `-Force` is passed, and they check for conflicts before making any changes.
+- `scripts/sync.py` returns a nonzero exit code when a canonical source is missing, in both normal and `--check` modes.
+- Installer smoke tests now cover Linux and Windows, self-install handling, overwrite protection, and the missing-source sync failure.
+
 ## [1.1.0] - 2026-12-02
 
 ### Added
