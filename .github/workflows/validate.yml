@@ -34,3 +34,108 @@ jobs:
           test -f "$RUNNER_TEMP/project/.opencode/skills/launchdeck/SKILL.md"
           test -f "$RUNNER_TEMP/project/.claude/commands/publish.md"
           test -f "$RUNNER_TEMP/project/.opencode/command/publish.md"
+          bash scripts/install.sh --scope project --target "$RUNNER_TEMP/project"
+
+      - name: Smoke-test self-install handling
+        run: |
+          bash scripts/install.sh --scope project --target "$PWD"
+          git diff --exit-code
+          rm -f .opencode/skills/launchdeck/SKILL.md
+          rmdir .opencode/skills/launchdeck .opencode/skills 2>/dev/null || true
+
+      - name: Smoke-test overwrite protection
+        run: |
+          mkdir -p "$RUNNER_TEMP/conflict/.claude/commands"
+          printf 'custom\n' > "$RUNNER_TEMP/conflict/.claude/commands/publish.md"
+          if bash scripts/install.sh --scope project --target "$RUNNER_TEMP/conflict"; then
+            echo "installer should refuse to overwrite a different /publish command"
+            exit 1
+          fi
+          grep -q '^custom$' "$RUNNER_TEMP/conflict/.claude/commands/publish.md"
+          test ! -e "$RUNNER_TEMP/conflict/.agents/skills/launchdeck/SKILL.md"
+          bash scripts/install.sh --scope project --target "$RUNNER_TEMP/conflict" --force
+          test -f "$RUNNER_TEMP/conflict/.agents/skills/launchdeck/SKILL.md"
+
+      - name: Missing canonical source fails
+        run: |
+          mv skills/launchdeck/SKILL.md "$RUNNER_TEMP/SKILL.md"
+          if python scripts/sync.py; then
+            echo "sync.py should fail when a canonical source is missing"
+            exit 1
+          fi
+          if python scripts/sync.py --check; then
+            echo "sync.py --check should fail when a canonical source is missing"
+            exit 1
+          fi
+          mv "$RUNNER_TEMP/SKILL.md" skills/launchdeck/SKILL.md
+
+  validate-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check mirrors and manifests
+        run: |
+          python scripts/sync.py --check
+          python scripts/validate.py
+
+      - name: Smoke-test the PowerShell installer
+        shell: pwsh
+        run: |
+          $Project = Join-Path $env:RUNNER_TEMP "project"
+          New-Item -ItemType Directory -Path $Project -Force | Out-Null
+          .\scripts\install.ps1 -Scope project -Target $Project
+          $Required = @(
+            ".agents\skills\launchdeck\SKILL.md",
+            ".claude\skills\launchdeck\SKILL.md",
+            ".opencode\skills\launchdeck\SKILL.md",
+            ".claude\commands\publish.md",
+            ".opencode\command\publish.md"
+          )
+          foreach ($Relative in $Required) {
+            $Path = Join-Path $Project $Relative
+            if (-not (Test-Path -LiteralPath $Path)) {
+              throw "Missing installed file: $Path"
+            }
+          }
+          .\scripts\install.ps1 -Scope project -Target $Project
+
+      - name: Smoke-test self-install handling
+        shell: pwsh
+        run: |
+          .\scripts\install.ps1 -Scope project -Target (Get-Location).Path
+          git diff --exit-code
+          Remove-Item -LiteralPath ".opencode\skills" -Recurse -Force -ErrorAction SilentlyContinue
+
+      - name: Smoke-test overwrite protection
+        shell: pwsh
+        run: |
+          $Conflict = Join-Path $env:RUNNER_TEMP "conflict"
+          New-Item -ItemType Directory -Path (Join-Path $Conflict ".claude\commands") -Force | Out-Null
+          Set-Content -LiteralPath (Join-Path $Conflict ".claude\commands\publish.md") -Value "custom"
+          $Refused = $false
+          try {
+            .\scripts\install.ps1 -Scope project -Target $Conflict
+          } catch {
+            $Refused = $true
+          }
+          if (-not $Refused) {
+            throw "Installer should refuse to overwrite a different /publish command"
+          }
+          $Content = (Get-Content -LiteralPath (Join-Path $Conflict ".claude\commands\publish.md") -Raw).Trim()
+          if ($Content -ne "custom") {
+            throw "Existing command was modified"
+          }
+          if (Test-Path -LiteralPath (Join-Path $Conflict ".agents\skills\launchdeck\SKILL.md")) {
+            throw "Partial install occurred"
+          }
+          .\scripts\install.ps1 -Scope project -Target $Conflict -Force
+          if (-not (Test-Path -LiteralPath (Join-Path $Conflict ".agents\skills\launchdeck\SKILL.md"))) {
+            throw "Forced install did not complete"
+          }
