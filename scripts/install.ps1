@@ -47,6 +47,22 @@ if ($Scope -eq "global") {
     $OpencodeCommands = Join-Path $Target ".opencode\command"
 }
 
+$script:CreatedFiles = @()
+
+function Remove-CreatedFiles {
+    foreach ($File in @($script:CreatedFiles)) {
+        if (Test-Path -LiteralPath $File) {
+            Remove-Item -LiteralPath $File -Force -ErrorAction SilentlyContinue
+        }
+    }
+}
+
+function Assert-InstallDestination {
+    param([string]$Path)
+    if (Test-Path -LiteralPath $Path -PathType Leaf) {
+        throw "Refusing install: destination exists and is not a directory: $Path"
+    }
+}
 function Test-SameFile {
     param([string]$First, [string]$Second)
     if (-not (Test-Path -LiteralPath $First) -or -not (Test-Path -LiteralPath $Second)) {
@@ -87,6 +103,15 @@ if ($Conflicts.Count -gt 0 -and -not $Force) {
     throw "Refusing to overwrite existing command files:$([Environment]::NewLine)$List$([Environment]::NewLine)Re-run with -Force to replace them, or choose another target."
 }
 
+$InstallRoots = @()
+if ($Scope -eq "global") {
+    $InstallRoots += @("$HOME/.agents", "$HOME/.claude", "$HOME/.config/opencode")
+} else {
+    $InstallRoots += @("$Target/.agents", "$Target/.claude", "$Target/.opencode")
+}
+foreach ($InstallRoot in $InstallRoots) {
+    Assert-InstallDestination -Path $InstallRoot
+}
 function Install-Skill([string]$SkillsRoot) {
     $Destination = Join-Path $SkillsRoot "launchdeck\SKILL.md"
     if (Test-SameFile -First $Skill -Second $Destination) {
@@ -111,12 +136,17 @@ function Install-Command([string]$CommandSource, [string]$CommandDestination) {
     Copy-Item -LiteralPath $CommandSource -Destination $CommandDestination -Force
 }
 
-Install-Command -CommandSource $ClaudeCommand -CommandDestination (Join-Path $ClaudeCommands "publish.md")
-Install-Command -CommandSource $OpencodeCommand -CommandDestination (Join-Path $OpencodeCommands "publish.md")
+try {
+    Install-Command -CommandSource $ClaudeCommand -CommandDestination (Join-Path $ClaudeCommands "publish.md")
+    Install-Command -CommandSource $OpencodeCommand -CommandDestination (Join-Path $OpencodeCommands "publish.md")
 
-Install-Skill $AgentsSkills
-Install-Skill $ClaudeSkills
-Install-Skill $OpencodeSkills
+    Install-Skill $AgentsSkills
+    Install-Skill $ClaudeSkills
+    Install-Skill $OpencodeSkills
+} catch {
+    Remove-CreatedFiles
+    throw
+}
 
 if ($Scope -eq "project") {
     Write-Output "LaunchDeck installed into $Target."

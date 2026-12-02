@@ -1,6 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+CREATED_FILES=()
+cleanup_created() {
+  local path
+  for path in "${CREATED_FILES[@]}"; do
+    rm -f -- "$path"
+  done
+}
+trap cleanup_created ERR
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SKILL="$ROOT/skills/launchdeck/SKILL.md"
 CLAUDE_CMD="$ROOT/commands/publish.md"
@@ -83,6 +92,23 @@ else
   exit 2
 fi
 
+preflight() {
+  local root
+  local -a roots=()
+  if [[ "$SCOPE" == "global" ]]; then
+    roots=( "$HOME/.agents" "$HOME/.claude" "$HOME/.config/opencode" )
+  elif [[ "$SCOPE" == "project" ]]; then
+    roots=( "$TARGET/.agents" "$TARGET/.claude" "$TARGET/.opencode" )
+  fi
+  for root in "${roots[@]}"; do
+    if [[ -e "$root" && ! -d "$root" ]]; then
+      echo "Refusing install: destination path exists and is not a directory: $root" >&2
+      exit 2
+    fi
+  done
+}
+preflight
+
 same_file() {
   [[ -e "$1" && -e "$2" && "$1" -ef "$2" ]]
 }
@@ -118,9 +144,10 @@ install_skill() {
   local destination="$skills_root/launchdeck/SKILL.md"
   if same_file "$SKILL" "$destination"; then
     echo "  up to date: $destination"
-    return
+    return 0
   fi
   mkdir -p "$skills_root/launchdeck"
+  CREATED_FILES+=("$destination")
   cp "$SKILL" "$destination"
 }
 
@@ -129,13 +156,14 @@ install_command() {
   local dest="$2"
   if same_file "$src" "$dest"; then
     echo "  up to date: $dest"
-    return
+    return 0
   fi
   if same_content "$src" "$dest"; then
     echo "  up to date: $dest"
-    return
+    return 0
   fi
   mkdir -p "$(dirname "$dest")"
+  CREATED_FILES+=("$dest")
   cp "$src" "$dest"
 }
 
