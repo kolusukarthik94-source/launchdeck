@@ -17,7 +17,8 @@ LaunchDeck is a portable agent skill that ships a project to GitHub, then announ
 - Keep the canonical `SKILL.md` agent-neutral. No opencode-, Claude-, or Codex-specific instructions in it; put those in the matching adapter.
 - Validate before committing: `python scripts/validate.py`.
 - Never hardcode local absolute paths (for example a Windows drive path or a home-directory path) in committed files.
-- The published skill must always: stay inside the repository root, never force-push, never commit secrets, and never post to LinkedIn without explicit approval of the exact draft.
+- The published skill must always: stay inside the repository root, never force-push, never commit secrets, never push commits that contain them, and never post to LinkedIn without explicit approval of the exact draft.
+- Installers must skip same-file copies, refuse to overwrite a different existing `/publish` command without an explicit force flag, and never leave a partial install behind.
 
 ## Layout
 
@@ -34,7 +35,7 @@ scripts/sync.py                   rebuild mirrors from the canonical files
 scripts/validate.py               structural and drift validation
 scripts/install.ps1               Windows installer
 scripts/install.sh                macOS/Linux installer
-.github/workflows/validate.yml    CI: validation + installer smoke test
+.github/workflows/validate.yml    CI: validation + installer smoke tests (Linux and Windows)
 AGENTS.md                         this file
 CLAUDE.md                         imports this file
 ```

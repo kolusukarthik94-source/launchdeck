@@ -10,12 +10,12 @@ LaunchDeck is a portable agent skill. It follows the [Agent Skills](https://agen
 
 | Stage | Action | Gate |
 | --- | --- | --- |
-| Preflight | Confirms the cwd is the repo root, checks `origin`, `git status` and `gh auth`, reads the README/manifest, and summarizes the project | Approval gate 1 |
-| 1. GitHub | Writes or fixes the README, scans for secrets, commits, pushes (or creates the repo), optional release | - |
+| Preflight | Confirms the cwd is the repo root, checks the branch state, `origin`, `git status`, secret history and `gh auth`, confirms the LinkedIn writer dependency, reads the README/manifest, and summarizes the project | Approval gate 1 |
+| 1. GitHub | Writes or fixes the README, scans tracked files and outgoing commits for secrets, commits, pushes (or creates the repo), optional release | - |
 | 2. LinkedIn | Drafts a launch post with `linkedin-post-writer`, waits for approval, then publishes or hands you a copy-paste draft | Approval gate 2 |
-| Report | Prints the repo URL, commit, and post URL | - |
+| Report | Prints the repo URL, commit, secret-gate range, and post URL | - |
 
-If a phase fails, LaunchDeck stops and reports instead of continuing silently. It never force-pushes, never rewrites history, and never commits secrets.
+If a phase fails, LaunchDeck stops and reports instead of continuing silently. It never force-pushes, never rewrites history, and refuses to publish when a tracked file or an outgoing commit contains a secret. `.gitignore` alone is not treated as cleanup, because it does not untrack a file or erase earlier commits.
 
 ## Works with your agent
 
@@ -61,17 +61,19 @@ Windows (PowerShell):
 
 ```powershell
 .\scripts\install.ps1                  # global: ~/.agents, ~/.claude, ~/.config/opencode
-.\scripts\install.ps1 -Scope project   # current repo only
+.\scripts\install.ps1 -Scope project -Target "E:\path\to\your-project"
 ```
 
 macOS / Linux:
 
 ```bash
 ./scripts/install.sh                   # global
-./scripts/install.sh --scope project   # current repo only
+./scripts/install.sh --scope project --target /path/to/your-project
 ```
 
-Both installers copy the skill and the `/publish` command adapters, and are safe to run again.
+Project installs need the target project root. Do not run a project install from the LaunchDeck clone without `--target`; pass the project you want to publish.
+
+Both installers copy the skill and the `/publish` command adapters, and are safe to run again. If a `/publish` command already exists with different content, the installer stops before changing anything; re-run with `-Force` (PowerShell) or `--force` (Bash) to replace it. If a source and destination resolve to the same file, the copy is skipped instead of failing; using an explicit project target remains the intended route.
 
 ### 5. Manual copy
 
@@ -90,7 +92,7 @@ The skill asks for approval before it changes anything, commits and pushes, then
 ## Requirements
 
 - `git` and the [GitHub CLI](https://cli.github.com/) (`gh auth login`).
-- The [`linkedin-post-writer`](https://github.com/sergebulaev/linkedin-skills) skill for the announcement post.
+- The [`linkedin-post-writer`](https://github.com/sergebulaev/linkedin-skills) skill for the announcement post. Install it into the same agent before first use, including its shared references and scripts; copying only its `SKILL.md` is not enough. See that repository's install guide. LaunchDeck checks for it during preflight and stops before publishing code if it is missing, so you can install it or approve a draft-only fallback.
 - Optional: a Publora API key for the LinkedIn skill's auto-posting. Without one, LaunchDeck hands you a copy-paste draft.
 
 ## Repository layout
@@ -116,7 +118,7 @@ CLAUDE.md                         Claude Code entry point that imports AGENTS.md
 
 - Edit only the canonical files: `skills/launchdeck/SKILL.md` and `commands/publish.md`.
 - Rebuild the mirrors with `python scripts/sync.py`.
-- Validate with `python scripts/validate.py`; CI runs the same check plus an installer smoke test.
+- Validate with `python scripts/validate.py`; CI runs the same check plus installer smoke tests on Linux and Windows, including overwrite protection and self-install handling.
 - Version bumps live in the plugin manifests and `CHANGELOG.md` and must stay in sync.
 
 ## License
