@@ -1,4 +1,4 @@
-# LaunchDeck
+# 🚀 LaunchDeck
 
 [![validate](https://github.com/kolusukarthik94-source/launchdeck/actions/workflows/validate.yml/badge.svg)](https://github.com/kolusukarthik94-source/launchdeck/actions/workflows/validate.yml)
 
@@ -6,7 +6,7 @@ Ship a project to GitHub, then announce it on LinkedIn. One command, two phases,
 
 LaunchDeck is a portable agent skill. It follows the [Agent Skills](https://agentskills.io/specification) standard, ships an `AGENTS.md`, and includes Claude Code and Codex plugin manifests, so it works in opencode, Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, and any other agent that reads `skills/*/SKILL.md`, `.agents/skills/`, or `.claude/skills/`.
 
-## What it does
+## 🎯 What it does
 
 | Stage | Action | Gate |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ LaunchDeck is a portable agent skill. It follows the [Agent Skills](https://agen
 
 If a phase fails, LaunchDeck stops and reports instead of continuing silently. It never force-pushes, never rewrites history, and refuses to publish when a tracked file or an outgoing commit contains a secret. `.gitignore` alone is not treated as cleanup, because it does not untrack a file or erase earlier commits.
 
-## Works with your agent
+## 🤝 Works with your agent
 
 | Agent | How it loads | Invoke |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ If a phase fails, LaunchDeck stops and reports instead of continuing silently. I
 | GitHub Copilot | `.agents/skills/`, `.github/skills/`, or `.claude/skills/` | natural language |
 | Windsurf / Devin | `AGENTS.md` plus the shared skills path | natural language |
 
-## Install
+## 📦 Install
 
 ### 1. Skills CLI (recommended, supports every Agent Skills client)
 
@@ -83,19 +83,19 @@ Put `skills/launchdeck/` where your agent looks for skills:
 - Claude Code: `.claude/skills/` in a project, or `~/.claude/skills/` globally.
 - opencode: `.opencode/skills/` in a project, or `~/.config/opencode/skills/` globally.
 
-## Use
+## ▶️ Use
 
 Open any git repository and ask in plain language, for example "publish this project" or "ship it to GitHub and announce it". Where a `/publish` command is installed, you can run that instead.
 
 The skill asks for approval before it changes anything, commits and pushes, then drafts the LinkedIn post and asks for approval again before publishing.
 
-## Requirements
+## 🧩 Requirements
 
 - `git` and the [GitHub CLI](https://cli.github.com/) (`gh auth login`).
 - The [`linkedin-post-writer`](https://github.com/sergebulaev/linkedin-skills) skill for the announcement post. Install it into the same agent before first use, including its shared references and scripts; copying only its `SKILL.md` is not enough. See that repository's install guide. LaunchDeck checks for it during preflight and stops before publishing code if it is missing, so you can install it or approve a draft-only fallback.
 - Optional: a Publora API key for the LinkedIn skill's auto-posting. Without one, LaunchDeck hands you a copy-paste draft.
 
-## Repository layout
+## 🗂️ Repository layout
 
 ```text
 skills/launchdeck/SKILL.md        canonical Agent Skills definition
@@ -114,13 +114,14 @@ AGENTS.md                         agent instructions for this repository
 CLAUDE.md                         Claude Code entry point that imports AGENTS.md
 ```
 
-## Development
+## 🛠️ Development
 
 - Edit only the canonical files: `skills/launchdeck/SKILL.md` and `commands/publish.md`.
-- Rebuild the mirrors with `python scripts/sync.py`.
+- Use Python 3.12 for the maintenance scripts.
+- Rebuild the mirrors with `python scripts/sync.py`, or check them without writing with `python scripts/sync.py --check`.
 - Validate with `python scripts/validate.py`; CI runs the same check plus installer smoke tests on Linux and Windows, including overwrite protection and self-install handling.
 - Version bumps live in the plugin manifests and `CHANGELOG.md` and must stay in sync.
 
-## License
+## 📄 License
 
 MIT. See [LICENSE](LICENSE).
